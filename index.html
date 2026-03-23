@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora de Presupuesto — Reglas Heurísticas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #191919;
+    --bg-page: #191919;
+    --text: #e3e2df;
+    --text-secondary: #9b9a97;
+    --text-hint: #6b6b68;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.13);
+    --hover-bg: rgba(255,255,255,0.04);
+    --active-bg: rgba(255,255,255,0.08);
+    --radius: 4px;
+    --radius-md: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.06);
+
+    --purple-bg: rgba(60,44,84,0.55);
+    --purple-text: #c4a7e7;
+    --purple-border: rgba(140,100,195,0.3);
+
+    --green-bg: rgba(30,65,50,0.55);
+    --green-text: #84c9a3;
+    --green-border: rgba(60,160,100,0.3);
+
+    --yellow-bg: rgba(70,52,20,0.55);
+    --yellow-text: #f0c070;
+    --yellow-border: rgba(190,140,50,0.3);
+
+    --pink-bg: rgba(75,28,56,0.55);
+    --pink-text: #e08ab5;
+    --pink-border: rgba(190,80,140,0.3);
+
+    --blue-bg: rgba(22,48,80,0.55);
+    --blue-text: #7bb8e8;
+    --blue-border: rgba(60,130,210,0.3);
+
+    --red-bg: rgba(75,28,28,0.55);
+    --red-text: #e88585;
+    --red-border: rgba(190,70,70,0.3);
+
+    --orange-bg: rgba(72,42,14,0.55);
+    --orange-text: #e8a86a;
+    --orange-border: rgba(190,120,50,0.3);
+
+    --teal-bg: rgba(20,60,52,0.55);
+    --teal-text: #72cdb0;
+    --teal-border: rgba(50,170,130,0.3);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg-page);
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+    line-height: 1.5;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #191919;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  /* ── Header ── */
+  .page-header {
+    padding: 48px 60px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-icon { font-size: 40px; margin-bottom: 12px; display: block; }
+  .page-title {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .page-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* ── Body ── */
+  .page-body { padding: 28px 60px 48px; }
+
+  /* ── Callout ── */
+  .callout {
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    font-size: 13.5px;
+  }
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .callout-text { flex: 1; }
+  .callout.yellow { background: var(--yellow-bg); color: var(--yellow-text); }
+  .callout.red { background: var(--red-bg); color: var(--red-text); }
+  .callout.green { background: var(--green-bg); color: var(--green-text); }
+
+  /* ── Section heading ── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-hint);
+    margin: 24px 0 8px;
+  }
+
+  /* ── Income block ── */
+  .income-block {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .income-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .income-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+  .currency-select {
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3px 8px;
+    cursor: pointer;
+    outline: none;
+    font-family: inherit;
+  }
+  .currency-select:hover { border-color: var(--border-hover); }
+  .income-row { display: flex; align-items: baseline; gap: 6px; }
+  .income-currency { font-size: 20px; color: var(--text-secondary); font-weight: 500; }
+  .income-input {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text);
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: inherit;
+    width: 100%;
+    caret-color: var(--text);
+  }
+  .income-input::placeholder { color: var(--text-hint); }
+
+  /* ── Preset pills ── */
+  .presets-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+  .preset-pill {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    white-space: nowrap;
+  }
+  .preset-pill:hover { background: var(--hover-bg); color: var(--text); border-color: var(--border-hover); }
+  .preset-pill.active-purple { background: var(--purple-bg); color: var(--purple-text); border-color: var(--purple-border); }
+  .preset-pill.active-green  { background: var(--green-bg);  color: var(--green-text);  border-color: var(--green-border); }
+  .preset-pill.active-yellow { background: var(--yellow-bg); color: var(--yellow-text); border-color: var(--yellow-border); }
+  .preset-pill.active-pink   { background: var(--pink-bg);   color: var(--pink-text);   border-color: var(--pink-border); }
+  .preset-pill.active-blue   { background: var(--blue-bg);   color: var(--blue-text);   border-color: var(--blue-border); }
+
+  /* ── Categories table ── */
+  .cat-table { width: 100%; border-collapse: collapse; }
+  .cat-table thead tr th {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-hint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0 8px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .cat-table thead tr th:last-child { text-align: right; }
+  .cat-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  .cat-table tbody tr:hover { background: var(--hover-bg); }
+  .cat-table tbody tr:last-child { border-bottom: none; }
+  .cat-table td { padding: 7px 8px; vertical-align: middle; }
+
+  .color-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .cat-name-cell { display: flex; align-items: center; gap: 8px; }
+  .cat-name-input {
+    font-size: 13.5px;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    width: 100%;
+    min-width: 100px;
+  }
+  .cat-name-input:focus { background: var(--hover-bg); border-radius: 3px; padding: 0 4px; margin: 0 -4px; }
+
+  .pct-cell { display: flex; align-items: center; gap: 3px; }
+  .pct-input {
+    font-size: 13.5px;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid transparent;
+    outline: none;
+    font-family: inherit;
+    width: 56px;
+    text-align: right;
+    transition: border-color 0.12s;
+  }
+  .pct-input:focus { border-bottom-color: var(--border-hover); }
+  .pct-sym { font-size: 12px; color: var(--text-hint); }
+
+  .amount-cell { font-size: 13.5px; font-weight: 500; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .del-btn {
+    width: 20px; height: 20px; border-radius: 3px; border: none;
+    background: transparent; color: var(--text-hint); cursor: pointer;
+    font-size: 14px; display: flex; align-items: center; justify-content: center;
+    transition: background 0.1s, color 0.1s; font-family: inherit;
+  }
+  .del-btn:hover { background: var(--red-bg); color: var(--red-text); }
+
+  /* ── Add row ── */
+  .add-row {
+    margin-top: 4px;
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 8px;
+    border-radius: var(--radius);
+    color: var(--text-hint);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.1s, color 0.1s;
+    border: none; background: transparent; font-family: inherit; width: 100%;
+  }
+  .add-row:hover { background: var(--hover-bg); color: var(--text-secondary); }
+
+  /* ── Total status ── */
+  .total-status {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    font-size: 12.5px;
+    font-weight: 500;
+    margin: 12px 0;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  /* ── Stacked bar ── */
+  .stacked-bar {
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    background: rgba(255,255,255,0.06);
+    margin-bottom: 24px;
+  }
+  .bar-seg { height: 100%; transition: width 0.25s ease; }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* ── Results cards ── */
+  .results-heading { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-hint); margin-bottom: 10px; }
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .res-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    border-top-width: 3px;
+    transition: box-shadow 0.12s;
+  }
+  .res-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.08); }
+  .res-name { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res-amount { font-size: 17px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.2; margin-bottom: 2px; }
+  .res-pct { font-size: 11px; color: var(--text-hint); }
+
+  /* ── Separador DB ── */
+  .notion-divider { display: flex; align-items: center; gap: 8px; margin: 28px 0 20px; }
+  .notion-divider hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+  .notion-divider span { font-size: 11px; color: var(--text-hint); white-space: nowrap; }
+
+  /* ── Footer ── */
+  .page-footer {
+    padding: 12px 60px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--text-hint);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <span class="page-icon">💰</span>
+    <div class="page-title">Calculadora de Presupuesto</div>
+    <div class="page-desc">Reglas Heurísticas: 50/30/20 · 60/30/10 · 70/20/10 · Personalizado</div>
+  </div>
+
+  <!-- Body -->
+  <div class="page-body">
+
+    <!-- Income -->
+    <div class="section-label">Ingreso total</div>
+    <div class="income-block">
+      <div class="income-top">
+        <span class="income-label">Salario neto mensual</span>
+        <select class="currency-select" id="currency-sel">
+          <option value="RD$">🇩🇴 RD$ (DOP)</option>
+          <option value="$">🇲🇽 $ (MXN)</option>
+          <option value="$">🇺🇸 $ (USD)</option>
+          <option value="€">🇪🇺 € (EUR)</option>
+          <option value="£">🇬🇧 £ (GBP)</option>
+          <option value="">Sin símbolo</option>
+        </select>
+      </div>
+      <div class="income-row">
+        <span class="income-currency" id="curr-display">RD$</span>
+        <input class="income-input" id="income" type="number" value="25500" min="0" placeholder="0" />
+      </div>
+    </div>
+
+    <!-- Presets -->
+    <div class="section-label">Regla heurística</div>
+    <div class="presets-row">
+      <button class="preset-pill" data-preset="p1" data-color="purple">50/30/20</button>
+      <button class="preset-pill" data-preset="p2" data-color="green">60/30/10</button>
+      <button class="preset-pill" data-preset="p3" data-color="yellow">70/20/10</button>
+      <button class="preset-pill" data-preset="p4" data-color="pink">Personal (55/17.6/17.6/9.8)</button>
+      <button class="preset-pill" data-preset="p5" data-color="blue">Libre</button>
+    </div>
+
+    <!-- Categories -->
+    <div class="section-label">Categorías</div>
+    <table class="cat-table">
+      <thead>
+        <tr>
+          <th style="width:42%">Categoría</th>
+          <th style="width:22%; text-align:right">Porcentaje</th>
+          <th style="width:28%; text-align:right">Monto</th>
+          <th style="width:8%"></th>
+        </tr>
+      </thead>
+      <tbody id="cat-tbody"></tbody>
+    </table>
+
+    <button class="add-row" id="add-btn">
+      <span style="font-size:16px; line-height:1">+</span> Agregar categoría
+    </button>
+
+    <!-- Total status -->
+    <div class="total-status green callout" id="total-status" style="margin-top:12px;">
+      <span id="total-text">Total: 100%</span>
+      <span id="total-badge">✓</span>
+    </div>
+
+    <!-- Stacked bar -->
+    <div class="stacked-bar" id="stacked-bar"></div>
+
+    <!-- Results -->
+    <div class="notion-divider"><hr /><span>Distribución mensual</span><hr /></div>
+    <div class="results-grid" id="results-grid"></div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="page-footer">
+    <span>📎</span>
+    <span>Basado en tu nota · <em>Presupuesto por Porcentajes Fijos (Reglas Heurísticas)</em></span>
+  </div>
+</div>
+
+<script>
+const COLORS = [
+  '#9065b0','#2d8a6b','#d97706','#b5488c','#2778c4',
+  '#c0392b','#d97706','#0d6649','#6940a5'
+];
+
+const PRESETS = {
+  p1: [{name:'Necesidades',pct:50},{name:'Deseos',pct:30},{name:'Ahorro / Deudas',pct:20}],
+  p2: [{name:'Necesidades',pct:60},{name:'Deseos',pct:30},{name:'Ahorro / Deudas',pct:10}],
+  p3: [{name:'Necesidades',pct:70},{name:'Ahorro / Deudas',pct:20},{name:'Deseos',pct:10}],
+  p4: [{name:'Necesidades',pct:54.9},{name:'Deseos',pct:17.6},{name:'Ahorro / Deudas',pct:17.6},{name:'Regla del 10%',pct:9.8}],
+  p5: [{name:'Categoría 1',pct:50},{name:'Categoría 2',pct:30},{name:'Categoría 3',pct:20}]
+};
+
+const PILL_CLASSES = {purple:'active-purple',green:'active-green',yellow:'active-yellow',pink:'active-pink',blue:'active-blue'};
+
+let cats = JSON.parse(JSON.stringify(PRESETS.p1));
+let activePreset = 'p1';
+let activeColor = 'purple';
+
+function getIncome(){ return parseFloat(document.getElementById('income').value)||0; }
+function getCurr(){ return document.getElementById('curr-display').textContent; }
+function totalPct(){ return cats.reduce((s,c)=>s+parseFloat(c.pct||0),0); }
+
+function fmt(n){
+  const c=getCurr();
+  if(!n&&n!==0) return c+'0.00';
+  return c+n.toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function render(){
+  const income=getIncome();
+  const total=Math.round(totalPct()*100)/100;
+  const tbody=document.getElementById('cat-tbody');
+  tbody.innerHTML='';
+
+  cats.forEach((cat,i)=>{
+    const col=COLORS[i%COLORS.length];
+    const amt=(income*(parseFloat(cat.pct)||0))/100;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>
+        <div class="cat-name-cell">
+          <span class="color-dot" style="background:${col}"></span>
+          <input class="cat-name-input" value="${escHtml(cat.name)}" data-i="${i}" data-f="name" />
+        </div>
+      </td>
+      <td>
+        <div class="pct-cell" style="justify-content:flex-end">
+          <input class="pct-input" type="number" value="${cat.pct}" min="0" max="100" step="0.1" data-i="${i}" data-f="pct" />
+          <span class="pct-sym">%</span>
+        </div>
+      </td>
+      <td class="amount-cell">${fmt(amt)}</td>
+      <td><button class="del-btn" data-del="${i}" title="Eliminar">×</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const statusEl=document.getElementById('total-status');
+  const textEl=document.getElementById('total-text');
+  const badgeEl=document.getElementById('total-badge');
+  statusEl.classList.remove('green','yellow','red','callout');
+  statusEl.classList.add('total-status');
+
+  if(Math.abs(total-100)<0.05){
+    statusEl.style.background='var(--green-bg)';
+    statusEl.style.color='var(--green-text)';
+    textEl.textContent=`Total: 100%`;
+    badgeEl.textContent='✓ Correcto';
+  } else if(total<100){
+    statusEl.style.background='var(--yellow-bg)';
+    statusEl.style.color='var(--yellow-text)';
+    textEl.textContent=`Total: ${total.toFixed(2)}%`;
+    badgeEl.textContent=`⚠ Faltan ${(100-total).toFixed(2)}%`;
+  } else {
+    statusEl.style.background='var(--red-bg)';
+    statusEl.style.color='var(--red-text)';
+    textEl.textContent=`Total: ${total.toFixed(2)}%`;
+    badgeEl.textContent=`✕ Excede ${(total-100).toFixed(2)}%`;
+  }
+
+  const bar=document.getElementById('stacked-bar');
+  bar.innerHTML='';
+  cats.forEach((cat,i)=>{
+    const seg=document.createElement('div');
+    seg.className='bar-seg';
+    const pct=Math.max(0,Math.min(100,parseFloat(cat.pct)||0));
+    seg.style.width=(pct/Math.max(total,1)*100)+'%';
+    seg.style.background=COLORS[i%COLORS.length];
+    bar.appendChild(seg);
+  });
+
+  const grid=document.getElementById('results-grid');
+  grid.innerHTML='';
+  cats.forEach((cat,i)=>{
+    const col=COLORS[i%COLORS.length];
+    const amt=(income*(parseFloat(cat.pct)||0))/100;
+    const card=document.createElement('div');
+    card.className='res-card';
+    card.style.borderTopColor=col;
+    card.innerHTML=`
+      <div class="res-name">${escHtml(cat.name)}</div>
+      <div class="res-amount">${fmt(amt)}</div>
+      <div class="res-pct">${parseFloat(cat.pct||0).toFixed(1)}% del ingreso</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.querySelectorAll('.preset-pill').forEach(btn=>{
+    Object.values(PILL_CLASSES).forEach(c=>btn.classList.remove(c));
+    if(btn.dataset.preset===activePreset){
+      btn.classList.add(PILL_CLASSES[activeColor]||'active-purple');
+    }
+  });
+}
+
+function escHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+document.getElementById('income').addEventListener('input',render);
+
+document.getElementById('currency-sel').addEventListener('change',function(){
+  const map={'🇩🇴 RD$ (DOP)':'RD$','🇲🇽 $ (MXN)':'$','🇺🇸 $ (USD)':'$','🇪🇺 € (EUR)':'€','🇬🇧 £ (GBP)':'£','':{value:''}};
+  document.getElementById('curr-display').textContent=this.value;
+  render();
+});
+
+document.getElementById('cat-tbody').addEventListener('input',function(e){
+  const i=parseInt(e.target.dataset.i);
+  const f=e.target.dataset.f;
+  if(f==='name') cats[i].name=e.target.value;
+  if(f==='pct') cats[i].pct=parseFloat(e.target.value)||0;
+  activePreset='';
+  render();
+});
+
+document.getElementById('cat-tbody').addEventListener('click',function(e){
+  const del=e.target.closest('[data-del]');
+  if(del){ cats.splice(parseInt(del.dataset.del),1); activePreset=''; render(); }
+});
+
+document.getElementById('add-btn').addEventListener('click',()=>{
+  cats.push({name:'Nueva categoría',pct:0});
+  activePreset='';
+  render();
+});
+
+document.querySelectorAll('.preset-pill').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    activePreset=btn.dataset.preset;
+    activeColor=btn.dataset.color;
+    cats=JSON.parse(JSON.stringify(PRESETS[btn.dataset.preset]));
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
